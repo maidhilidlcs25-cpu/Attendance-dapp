@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Attendance DApp</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background: linear-gradient(135deg, #f3f4f7, #e2e6ef);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            width: 400px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            font-size: 26px;
+            color: #333;
+        }
+
+        button {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            background-color: #4a4adf;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #3535b8;
+        }
+
+        #output {
+            margin-top: 20px;
+            padding: 10px;
+            font-size: 16px;
+            color: #222;
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Attendance DApp</h1>
+
+        <button onclick="connectWallet()">🔗 Connect Wallet</button>
+        <button onclick="markAttendance()">✔️ Mark Attendance</button>
+        <button onclick="showAttendees()">👥 Show Total Attendees</button>
+
+        <div id="output"></div>
+    </div>
+
+    <script>
+        const contractAddress = "0x4edCdAB7945934F3C8EbBA19c0CB950aeEbCEA8f";
+
+        const contractABI = [
+            {
+                "inputs": [],
+                "name": "markAttendance",
+                "outputs": [],
+                "stateMutability": "nonpayable",
+                "type": "function"
+            },
+            {
+                "inputs": [{"internalType": "address","name": "","type": "address"}],
+                "name": "hasMarked",
+                "outputs": [{"internalType": "bool","name": "","type": "bool"}],
+                "stateMutability": "view",
+                "type": "function"
+            },
+            {
+                "inputs": [],
+                "name": "totalAttendees",
+                "outputs": [{"internalType": "uint256","name": "","type": "uint256"}],
+                "stateMutability": "view",
+                "type": "function"
+            }
+        ];
+
+        let provider, signer, contract;
+
+        async function connectWallet() {
+            if (window.ethereum) {
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                await provider.send("eth_requestAccounts", []);
+                signer = provider.getSigner();
+                contract = new ethers.Contract(contractAddress, contractABI, signer);
+                document.getElementById("output").innerText = "Wallet connected!";
+            } else {
+                alert("Please install MetaMask!");
+            }
+        }
+
+        async function markAttendance() {
+            try {
+                const tx = await contract.markAttendance();
+                await tx.wait();
+                document.getElementById("output").innerText = "Attendance marked!";
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function showAttendees() {
+            const count = await contract.totalAttendees();
+            document.getElementById("output").innerText = "Total Attendees: " + count;
+        }
+    </script>
+
+</body>
+</html>
